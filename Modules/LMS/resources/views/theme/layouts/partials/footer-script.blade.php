@@ -1,0 +1,73 @@
+{{-- Session Monitor - Vérification automatique de session unique --}}
+@include('theme::components.layouts.session-monitor')
+
+{{-- Analytics Tracker - Tracking des utilisateurs --}}
+<script src="{{ asset('lms/frontend/assets/js/analytics-tracker.js') }}"></script>
+
+<script src="{{ asset('lms/frontend/assets/vendor/js/jquery-3.7.1.min.js') }}"></script>
+<!-- VENDOR JS -->
+<script src="{{ asset('lms/frontend/assets/vendor/js/swiper-bundle.min.js') }}"></script>
+<script src="{{ asset('lms/assets/js/vendor/toastr.min.js') }}"></script>
+<!-- THEME JS -->
+
+<script src="{{ edulab_asset('lms/frontend/assets/js/slider.js') }}"></script>
+<script src="{{ edulab_asset('lms/frontend/assets/js/tab.js') }}"></script>
+<script>
+    let baseUrl = "{{ url('/') }}"
+    const discountText = "{{ translate('Discount') }}";
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+</script>
+@php
+    $tawkChat = get_theme_option(key: 'tawk_chat') ?? [];
+    $customScript = get_theme_option('custom_script') ?? [];
+    $customJs = $customScript['custom_js'] ?? '';
+@endphp
+
+
+
+@if (isset($tawkChat['status']) && $tawkChat['status'] == 'on' && (isset($tawkChat['url']) && $tawkChat['url'] !== ''))
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {},
+            Tawk_LoadStart = new Date();
+        (function() {
+            var s1 = document.createElement("script"),
+                s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = "{{ $tawkChat['url'] }}";
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+@endif
+
+@stack('js')
+<script src="{{ edulab_asset('lms/frontend/assets/js/main.js') }}?v={{ time() }}"></script>
+<script src="{{ edulab_asset('lms/frontend/assets/js/custom.js') }}?v={{ time() }}"></script>
+
+@if ($customJs)
+    <script>
+        (function($) {
+            "use strict";
+            {!! $customJs !!}
+        })(jQuery);
+    </script>
+@endif
+
+<script>
+    tinymce.init({
+        selector: 'textarea.tinymce-editor',
+        plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table paste code help wordcount',
+        toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help',
+        height: 300,
+        menubar: false,
+        branding: false,
+        content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
+    });
+</script>
+
+<p class="d-none cookie"></p>

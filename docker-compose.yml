@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # Application PHP-FPM + Nginx
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: myluc-app
+    container_name: myluc-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/php.ini:/usr/local/etc/php/php.ini
+      - ./docker/nginx/default.conf:/etc/nginx/sites-available/default
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - myluc-network
+    depends_on:
+      - db
+      - redis
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=myluc
+      - DB_USERNAME=myluc_user
+      - DB_PASSWORD=myluc_secure_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: myluc-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: myluc
+      MYSQL_ROOT_PASSWORD: My@luc2025
+      MYSQL_USER: myluc
+      MYSQL_PASSWORD: myluc_secure_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    ports:
+      - "3306:3306"
+    networks:
+      - myluc-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: myluc-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - myluc-network
+
+  # PhpMyAdmin (optionnel)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: myluc-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: My@luc2025
+    networks:
+      - myluc-network
+    depends_on:
+      - db
+
+  # Queue Worker (Laravel)
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: myluc-queue
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: php artisan queue:work --sleep=3 --tries=3
+    networks:
+      - myluc-network
+    depends_on:
+      - db
+      - redis
+
+  # Scheduler (Laravel Cron)
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: myluc-scheduler
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    command: >
+      sh -c "while true; do
+        php artisan schedule:run --verbose --no-interaction &
+        sleep 60
+      done"
+    networks:
+      - myluc-network
+    depends_on:
+      - db
+      - redis
+
+networks:
+  myluc-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+
+
+
+
