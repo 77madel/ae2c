@@ -3,9 +3,11 @@
 namespace Modules\LMS\Repositories;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use DrewM\MailChimp\MailChimp;
 use Modules\LMS\Enums\CourseStatus;
 use Modules\LMS\Models\Courses\Course;
+use Modules\LMS\Models\Category;
 use Modules\Subscribe\Services\SubscribeService;
 use Modules\LMS\Repositories\Auth\UserRepository;
 use Modules\LMS\Repositories\Blog\BlogRepository;
@@ -41,44 +43,30 @@ class HomeRepository extends BaseRepository
         ];
         // Category.
         if (in_array('categories', $sections)) {
-
-            $categoryResponse = CategoryRepository::get(
-                options: [
-                    'take' => $sections['category_item'] ?? 4,
-                    'where' => ['parent_id' => null, 'status' => 1],
-                    'latest' => [],
-                    'withCount' => 'courses',
-                    'withWhereHas' => [
-                        'courses',
-                        function ($query) {
-                            $query->where('status', CourseStatus::APPROVED)
-                                ->withWhereHas(
-                                    'instructors',
-                                    function ($query1) {
-                                        $query1->where('is_verify', 1)
-                                            ->with(
-                                                'userable',
-                                                function ($query2) {
-                                                    $query2->where('status', 1);
-                                                }
-                                            );
-                                    }
-                                )
-                                ->with('courseSetting');
+            try {
+                // Utiliser whereIn pour accepter null et 0 comme parent_id
+                $query = Category::query()
+                    ->where('status', 1)
+                    ->where(function($q) {
+                        $q->whereNull('parent_id')
+                          ->orWhere('parent_id', 0);
+                    })
+                    ->withCount('courses')
+                    ->latest()
+                    ->take($sections['category_item'] ?? 4)
+                    ->with([
+                        'icon',
+                        'translations' => function ($query) {
+                            $query->where('locale', app()->getLocale());
                         }
-                    ]
-                ],
-                relations: [
-                    'courses',
-                    'icon',
-                    'translations' => function ($query) {
-                        $query->where('locale', app()->getLocale());
-                    }
-                ]
-            );
+                    ]);
 
-            if ($categoryResponse['status'] === 'success') {
-                $data['categories'] = $categoryResponse['data'] ?? [];
+                $categories = $query->get();
+
+                $data['categories'] = $categories;
+            } catch (\Exception $e) {
+                Log::error('Error fetching categories', ['error' => $e->getMessage()]);
+                $data['categories'] = [];
             }
         }
 

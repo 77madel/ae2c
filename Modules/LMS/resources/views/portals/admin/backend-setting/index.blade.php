@@ -176,7 +176,8 @@
             <div id="logo" class="tabcontent card hidden">
 
                 @php
-                    $backendLogo = get_theme_option(key: 'backend_logo') ?? null;
+                    $backendLogoOption = get_theme_option(key: 'backend_logo') ?? null;
+                    $backendLogo = is_array($backendLogoOption) ? $backendLogoOption : [];
                 @endphp
                 <form enctype="multipart/form-data" class="add_setting" method="POST"
                     action="{{ route('theme.setting') }}" data-key="backend_logo">
@@ -200,7 +201,7 @@
                             <div class="preview-zone dropzone-preview">
                                 <div class="box box-solid">
                                     <div class="box-body flex items-center gap-2 flex-wrap">
-                                        @if (isset(get_theme_option(key: 'backend_logo')['logo']))
+                                        @if (isset($backendLogo['logo']) && !empty($backendLogo['logo']))
                                             @if (fileExists($folder = 'lms/theme-options', $fileName = $backendLogo['logo']) == true && $backendLogo['logo'] !== '')
                                                 <div class="img-thumb-wrapper">
                                                     <button class="remove"> <i

@@ -1,27 +1,30 @@
 @php
     $backend_logo_options = get_theme_option(key: 'backend_logo') ?? [];
+    // S'assurer que c'est un tableau
+    $backend_logo_options = is_array($backend_logo_options) ? $backend_logo_options : [];
+
     $backend_logo = $backend_logo_options['logo'] ?? null;
     $backend_dark_logo = $backend_logo_options['dark_logo'] ?? null;
     $backend_icon_logo = $backend_logo_options['icon_logo'] ?? null;
     $backend_dark_icon_logo = $backend_logo_options['dark_icon_logo'] ?? null;
+
     $mainLogo =
-        $backend_logo && fileExists('lms/theme-options', $backend_logo) == true
+        $backend_logo && is_string($backend_logo) && !empty($backend_logo) && fileExists('lms/theme-options', $backend_logo)
             ? asset("storage/lms/theme-options/{$backend_logo}")
             : asset('lms/frontend/assets/images/logo/Logo.png');
 
     $darkLogo =
-        $backend_dark_logo && fileExists('lms/theme-options', $backend_dark_logo) == true
+        $backend_dark_logo && is_string($backend_dark_logo) && !empty($backend_dark_logo) && fileExists('lms/theme-options', $backend_dark_logo)
             ? asset("storage/lms/theme-options/{$backend_dark_logo}")
             : asset('lms/frontend/assets/images/logo/Logo.png');
 
     $iconLogo =
-        $backend_icon_logo && fileExists('lms/theme-options', $backend_icon_logo) == true
+        $backend_icon_logo && is_string($backend_icon_logo) && !empty($backend_icon_logo) && fileExists('lms/theme-options', $backend_icon_logo)
             ? asset("storage/lms/theme-options/{$backend_icon_logo}")
             : asset('lms/assets/images/logo/icon-logo.svg');
 
     $darkIconLogo =
-        $backend_dark_icon_logo &&
-        fileExists('lms/theme-options', $backend_dark_icon_logo) == true
+        $backend_dark_icon_logo && is_string($backend_dark_icon_logo) && !empty($backend_dark_icon_logo) && fileExists('lms/theme-options', $backend_dark_icon_logo)
             ? asset("storage/lms/theme-options/{$backend_dark_icon_logo}")
             : asset('lms/assets/images/logo/dark-icon-logo.svg');
 @endphp

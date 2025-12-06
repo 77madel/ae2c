@@ -59,12 +59,26 @@ if (!function_exists('fileExists')) {
      * Check if a file exists in a given folder.
      *
      * @param string $folder
-     * @param string $fileName
+     * @param string|array|null $fileName
      * @return bool True if the file exists, otherwise false.
      */
     function fileExists($folder,  $fileName): bool
     {
-        return !empty($fileName) && Storage::disk('LMS')->exists("public/{$folder}/{$fileName}");
+        // Convert array to string if needed, or return false if not a valid string
+        if (is_array($fileName)) {
+            $fileName = !empty($fileName) ? (string) reset($fileName) : null;
+        }
+
+        if (is_array($folder)) {
+            $folder = !empty($folder) ? (string) reset($folder) : '';
+        }
+
+        // Ensure both are strings and not empty
+        if (empty($fileName) || !is_string($fileName) || !is_string($folder)) {
+            return false;
+        }
+
+        return Storage::disk('LMS')->exists("public/{$folder}/{$fileName}");
     }
 }
 

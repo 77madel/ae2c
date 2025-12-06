@@ -1,11 +1,21 @@
 @php
     $backendSetting = get_theme_option(key: 'backend_general') ?? [];
-    $logo = $data['logo_options'] ?? get_theme_option(key: 'theme_logo');
+    $logoOption = $data['logo_options'] ?? get_theme_option(key: 'theme_logo');
+    // S'assurer que $logo est un tableau
+    $logo = is_array($logoOption) ? $logoOption : [];
 
-    $defaultFavIcon =
-        isset($logo['favicon']) && fileExists('lms/theme-options', $logo['favicon']) == true
-            ? asset("storage/lms/theme-options/{$logo['favicon']}")
-            : asset('lms/frontend/assets/images/favicon.svg');
+    // Extraire le favicon du tableau
+    $faviconName = $logo['favicon'] ?? null;
+
+    // Vérifier si le favicon existe et est valide
+    $defaultFavIcon = null;
+    if ($faviconName && is_string($faviconName) && !empty($faviconName) && fileExists('lms/theme-options', $faviconName)) {
+        // Ajouter un paramètre de version pour éviter le cache du navigateur
+        $defaultFavIcon = asset("storage/lms/theme-options/{$faviconName}") . '?v=' . time();
+    } else {
+        $defaultFavIcon = asset('lms/frontend/assets/images/favicon.svg');
+    }
+
     $favIcon = $data['fav_icon'] ?? $defaultFavIcon;
 
     $customScript = get_theme_option('custom_script') ?? [];

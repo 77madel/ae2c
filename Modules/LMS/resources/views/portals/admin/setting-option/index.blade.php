@@ -289,7 +289,7 @@
                                     <input type="file" class="dropzone theme-setting-image" hidden
                                         id ="imgageFavicon">
                                     <input type="hidden" name="favicon" id="oldFile"
-                                        value="{{ isset($logo['favicon']) }}">
+                                        value="{{ $logo['favicon'] ?? '' }}">
                                     <span class="flex-center flex-col peer-[.uploaded]/file:hidden">
                                         <img src="{{ asset('lms/assets/images/icons/upload-file.svg') }}"
                                             alt="file-icon" class="size-8 lg:size-auto">

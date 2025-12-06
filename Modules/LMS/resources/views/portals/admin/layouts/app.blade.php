@@ -13,9 +13,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" id="csrf-token" content="{{ csrf_token() }}">
     @php
-        $backendLogo = get_theme_option(key: 'backend_logo') ?? null;
+        $backendLogoOption = get_theme_option(key: 'backend_logo') ?? null;
+        $backendLogo = is_array($backendLogoOption) ? $backendLogoOption : [];
     @endphp
-    @if (isset($backendLogo['favicon']) && fileExists($folder = 'lms/theme-options', $fileName = $backendLogo['favicon']) == true && $backendLogo['favicon'] !== '')
+    @if (isset($backendLogo['favicon']) && is_string($backendLogo['favicon']) && !empty($backendLogo['favicon']) && fileExists($folder = 'lms/theme-options', $fileName = $backendLogo['favicon']))
         <link rel="shortcut icon" type="image/x-icon" href="{{ asset('storage/lms/theme-options/' . $backendLogo['favicon']) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ asset('lms/frontend/assets/images/favicon.ico') }}">
@@ -69,13 +70,13 @@
 
     {{-- Session Monitor - Vérification automatique de session unique --}}
     @include('lms::portals.components.layouts.session-monitor')
-    
+
     {{-- Analytics Tracker - Tracking des utilisateurs --}}
     <script src="{{ asset('lms/frontend/assets/js/analytics-tracker.js') }}"></script>
 
     {{-- Flasher fallback pour éviter les erreurs JS bloquantes --}}
     <script src="{{ asset('lms/assets/js/flasher-fallback.js') }}"></script>
-    
+
     <script src="{{ asset('lms/assets/js/vendor/jquery.min.js') }}"></script>
     <script src="{{ asset('lms/assets/js/vendor/flowbite.min.js') }}"></script>
     <script src="{{ asset('lms/assets/js/vendor/smooth-scrollbar/smooth-scrollbar.min.js') }}"></script>
